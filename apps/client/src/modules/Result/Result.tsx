@@ -37,7 +37,7 @@ export const Result: FC = () => {
           </Typography>
           <div className="mb-6 lg:w-3/5">
             <CircularProgressbarWithChildren
-              value={Math.min(100, score.percentage)}
+              value={Math.min(100, score.percentage ?? 0)}
               styles={buildStyles({
                 rotation: 0,
                 strokeLinecap: "round",
@@ -49,7 +49,9 @@ export const Result: FC = () => {
               })}
             >
               <Typography variant="h4">
-                {score.percentage.toFixed(2)} %
+                {score.percentage === null
+                  ? "–"
+                  : `${score.percentage.toFixed(2)} %`}
               </Typography>
             </CircularProgressbarWithChildren>
           </div>
@@ -67,13 +69,14 @@ export const Result: FC = () => {
             Score: {score.earnedScore.toFixed(1)} /{" "}
             {score.totalScore.toFixed(1)}
           </Typography>
-          <Table>
+          <Table sx={{ "& .MuiTableCell-root": { px: { xs: 0.5, sm: 2 } } }}>
             <TableHead>
               <TableRow>
                 <TableCell>Year</TableCell>
                 <TableCell align="right">Accepted</TableCell>
                 <TableCell align="right">Score</TableCell>
                 <TableCell align="right">GPAX</TableCell>
+                <TableCell align="right">Min Rank</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -85,9 +88,10 @@ export const Result: FC = () => {
                   <TableCell component="th" scope="row">
                     {rc.year}
                   </TableCell>
-                  <TableCell align="right">{rc.accept}</TableCell>
-                  <TableCell align="right">{rc.score}</TableCell>
-                  <TableCell align="right">{rc.gpax}</TableCell>
+                  <TableCell align="right">{rc.accept ?? "–"}</TableCell>
+                  <TableCell align="right">{rc.score ?? "–"}</TableCell>
+                  <TableCell align="right">{rc.gpax ?? "–"}</TableCell>
+                  <TableCell align="right">{rc.rank ?? "–"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

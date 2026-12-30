@@ -27,7 +27,7 @@ export interface IAppContext {
     sem2: { earnedCredits: number; totalCredits: number };
     both: { earnedCredits: number; totalCredits: number };
   };
-  score: { earnedScore: number; totalScore: number; percentage: number };
+  score: { earnedScore: number; totalScore: number; percentage: number | null };
   text: { text: string; color: string };
 }
 
