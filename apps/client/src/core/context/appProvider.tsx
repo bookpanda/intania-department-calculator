@@ -1,6 +1,7 @@
 import {
   amber,
   green,
+  grey,
   lightGreen,
   lime,
   orange,
@@ -8,7 +9,7 @@ import {
 } from "@mui/material/colors";
 import { FC, PropsWithChildren, useCallback, useEffect, useState } from "react";
 
-import { coursesList, departments } from "..";
+import { coursesList, departments, getWeightedMinScore } from "..";
 import { AppContext, IAppContext, baseCourses } from "./appContext";
 
 export const AppProvider: FC<PropsWithChildren> = ({ children }) => {
@@ -16,7 +17,7 @@ export const AppProvider: FC<PropsWithChildren> = ({ children }) => {
     useState<IAppContext["department"]>("civil");
   const [courses, setCourses] = useState<IAppContext["courses"]>(baseCourses);
   const [mul, setMul] = useState(coursesList);
-  const [score, setScore] = useState({
+  const [score, setScore] = useState<IAppContext["score"]>({
     earnedScore: 0,
     totalScore: 0,
     percentage: 0,
@@ -61,11 +62,9 @@ export const AppProvider: FC<PropsWithChildren> = ({ children }) => {
     const selectedDepartment = departments.filter(
       (dp) => dp.key === department
     )[0];
+    const minScore = getWeightedMinScore(selectedDepartment.record);
     const percentage =
-      (earnedScore / selectedDepartment.record[0].score) * 20 +
-      (earnedScore / selectedDepartment.record[1].score) * 25 +
-      (earnedScore / selectedDepartment.record[2].score) * 25 +
-      (earnedScore / selectedDepartment.record[3].score) * 30;
+      minScore === null ? null : (earnedScore / minScore) * 100;
     setScore({
       earnedScore,
       totalScore,
@@ -78,7 +77,9 @@ export const AppProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [courses, mul, calculateScore]);
 
   useEffect(() => {
-    if (score.percentage >= 120) {
+    if (score.percentage === null) {
+      setText({ text: "Not enough data", color: grey[700] });
+    } else if (score.percentage >= 120) {
       setText({ text: "Guaranteed success 🎉🎉", color: green[900] });
     } else if (score.percentage >= 110) {
       setText({ text: "Very high chance ✨", color: green[500] });
